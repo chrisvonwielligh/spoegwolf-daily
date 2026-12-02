@@ -73,6 +73,11 @@ def build_message(shows_blocks, tz="Africa/Johannesburg", shopify=None, quicket=
         lines.append("")
         for b in itickets:
             name = b["name"]
+            if b.get("error"):
+                lines.append(f"{name}")
+                lines.append("⚠️ iTickets data nie beskikbaar nie vandag")
+                lines.append("")
+                continue
             cap = int(b.get("capacity", 0))
             yday = b.get("yesterday")
             days_to = b.get("days_to_event")

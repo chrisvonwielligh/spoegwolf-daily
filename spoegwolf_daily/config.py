@@ -78,31 +78,6 @@ SHOWS = [
             ],
         },
     },
-     {
-        "name": "Droomland Pretoria",
-        "event_guid": "a171ec24-80e7-4aa5-be79-c2d395050a11",  # replace if needed
-        "capacity": 10000,
-        # Group mapping for this event: exact names (case/space tolerant)
-        "groups": {
-            "GA (Adults)": [
-                "Early Bird",
-                "Fase 1",
-                "Fase 2",
-                "Fase 3",
-                "Fase 4",
-            ],
-            "Kids Tickets": [
-                "Kids Under 12",
-                "Kids Under 6",
-            ],
-            "Goue Kraal": [
-                "Goue Kraal",
-            ],
-            "exclude": [
-
-            ],
-        },
-    },
     # Add more shows with their own groups here if needed
 ]
 

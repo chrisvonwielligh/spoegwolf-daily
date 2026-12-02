@@ -143,7 +143,12 @@ def generate_summary_text() -> str:
         if not url:
             raise RuntimeError(f"Missing env var for iTickets feed URL: {ev['feed_url_env']}")
 
-        rows = fetch_itickets_csv_via_curl(url)
+        try:
+            rows = fetch_itickets_csv_via_curl(url)
+        except Exception as e:
+            print(f"[WARN] iTickets {name}: {e}")
+            itickets_blocks.append({"name": name, "error": True})
+            continue
         sums = summarize_itickets_total(rows, ev.get("groups"))
 
         normal = int(sums["normal"])

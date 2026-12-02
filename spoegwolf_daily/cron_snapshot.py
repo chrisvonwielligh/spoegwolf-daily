@@ -1,6 +1,6 @@
 from .config import CFG, SHOWS, QUICKET_EVENTS, ITICKETS_EVENTS
 from .data_sources.plankton import get_event_summary
-from .snapshot_store import save_snapshot
+from .snapshot_store import save_snapshot, load_snapshots
 from .data_sources.quicket import summarize_event as quicket_summarize  # <-- add
 from .data_sources.itickets import fetch_itickets_csv_via_curl, summarize_itickets_total
 import os
@@ -57,11 +57,22 @@ def run():
         if not url:
             raise RuntimeError(f"Missing env var for iTickets feed URL: {ev['feed_url_env']}")
 
-        rows = fetch_itickets_csv_via_curl(url)
+        key = f"itickets:{eid}"
+        try:
+            rows = fetch_itickets_csv_via_curl(url)
+        except Exception as e:
+            print(f"::warning::[snapshot][itickets] {name}: feed failed, not saved: {e}")
+            continue
         sums = summarize_itickets_total(rows)
         total_included = int(sums["total_sold"])
 
-        key = f"itickets:{eid}"
+        # Sanity check: sales only drop a little (voids/refunds). A big drop means a bad feed.
+        snaps = load_snapshots(key)
+        prev = snaps[max(snaps)] if snaps else None
+        if prev and prev >= 20 and total_included < 0.8 * prev:
+            print(f"::warning::[snapshot][itickets] {name}: {total_included} vs previous {prev}, looks wrong, not saved")
+            continue
+
         changed = save_snapshot(key, today_str, total_included)
         print(f"[snapshot][itickets] {name} {today_str} = {total_included} ({'saved' if changed else 'unchanged'})")
 

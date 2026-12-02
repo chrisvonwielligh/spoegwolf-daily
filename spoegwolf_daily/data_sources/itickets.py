@@ -8,9 +8,12 @@ import subprocess
 from typing import Dict, Any, List
 
 
+REQUIRED_COLUMNS = {"ticketid", "type", "VOID"}
+
+
 def fetch_itickets_csv_via_curl(url: str) -> List[Dict[str, Any]]:
     proc = subprocess.run(
-        ["curl", "-sSL", url],
+        ["curl", "-sSL", "--fail", "--max-time", "60", url],
         capture_output=True,
         text=True,
         check=False,
@@ -27,6 +30,10 @@ def fetch_itickets_csv_via_curl(url: str) -> List[Dict[str, Any]]:
         raise RuntimeError("iTickets returned 'key' (request rejected / invalid key).")
 
     reader = csv.DictReader(io.StringIO(proc.stdout))
+    missing = REQUIRED_COLUMNS - set(reader.fieldnames or [])
+    if missing:
+        # Error/maintenance page instead of the CSV: refuse rather than count its lines as tickets.
+        raise RuntimeError(f"iTickets feed missing columns {sorted(missing)}; got: {text[:200]!r}")
     return list(reader)
 
 
