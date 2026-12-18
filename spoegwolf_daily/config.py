@@ -106,12 +106,4 @@ ITICKETS_EVENTS = [
         },
         "group_capacity": 400,  # per night -> "17 DEC: n (x% van 400)"
     },
-    {
-        "eid": "487716",
-        "name": "Stanford Hills",
-        "capacity": 1500,  # TODO
-        "event_date_date": "2026-12-16",
-        "feed_url_env": "ITICKETS_FEED_STANFORD",
-        "show_vip": False,  # only normal tickets
-    },
 ]
